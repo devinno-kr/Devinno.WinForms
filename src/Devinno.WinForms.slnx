@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Devinno.WinForms/Devinno.WinForms.csproj" />
+  <Project Path="Sample/Sample.csproj" Id="178181a5-c8fa-456b-83b7-69dc63caa154" />
+</Solution>

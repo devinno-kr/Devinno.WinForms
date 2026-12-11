@@ -1,0 +1,35 @@
+# 태그 없이 도는 검사 — build → pack(게시 없음) → nupkg 를 artifact 로. 태그(publish.yml) 전에 이것을 초록으로 만든다.
+# 수동 실행만(Actions 탭 또는 gh workflow run ci.yml).
+name: CI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: windows-latest   # WinForms(net10.0-windows)
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # 라이브러리와 Sample 을 함께 빌드한다(Sample 이 깨지면 공개 API 를 바꾼 것)
+      - name: Build
+        shell: pwsh
+        run: |
+          foreach ($p in 'src/Devinno.WinForms', 'src/Sample') {
+            dotnet build $p -c Release
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Pack
+        run: dotnet pack src/Devinno.WinForms -c Release --no-build -o out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg-ci
+          path: out/*.nupkg
