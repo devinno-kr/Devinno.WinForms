@@ -116,7 +116,7 @@ namespace Devinno.WinForms.Controls
         public float ScrollPosition
         {
             get => scroller.Position;
-            set { scroller.Position = value; Record(); }
+            set { scroller.Position = value; syncW = 0; Record(); }   // 폭이 없을 때 넣어도 전에 보던 시각으로 돌아가지 않게
         }
 
         /// <inheritdoc/>
@@ -148,7 +148,7 @@ namespace Devinno.WinForms.Controls
         private protected readonly List<TimePoint> points = [];
 
         // 마지막으로 맞춘 그래프 폭·XScale 과 그때 보던 시각(끝이었는지). 폭·XScale 이 바뀌면 이 시각으로 다시 맞춘다(스크롤 위치는 px 라서)
-        private float syncW;
+        private float syncW;   // 0 = 아직 없음, -1 = 폭이 없어졌음(최소화 등)
         private TimeSpan syncScale;
         private DateTime syncVs;
         private bool syncEnd;
@@ -561,14 +561,17 @@ namespace Devinno.WinForms.Controls
         private void Sync()
         {
             float w = scroller.Area(false).Width;
-            if (syncW > 0 && (w != syncW || timeScale != syncScale)) Hold(syncEnd, syncVs);
+            if (w <= 0) { if (syncW != 0) syncW = -1; return; }   // 폭이 돌아오면 마지막에 보던 시각으로 맞춘다
+            if (syncW != 0 && (w != syncW || timeScale != syncScale)) Hold(syncEnd, syncVs);
             else Record();
         }
 
         // 지금 폭·TimeScale·보는 시각을 기억한다
         private protected void Record()
         {
-            syncW = scroller.Area(false).Width; syncScale = timeScale;
+            float w = scroller.Area(false).Width;
+            if (w <= 0) return;
+            syncW = w; syncScale = timeScale;
             syncVs = ViewStartAt(syncW); syncEnd = AtEnd();
         }
 

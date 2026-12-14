@@ -41,10 +41,7 @@ namespace Devinno.WinForms.Menus
         internal static void ApplyTheme(ToolStrip strip, IMenuColors colors, ref Font? font)
         {
             var t = DvTheme.Current;
-            var old = font;
-            font = new Font(t.FontFamily, t.FontSizeMd);
-            strip.Font = font;
-            old?.Dispose();
+            Util.SetFont(strip, ref font, t.FontFamily, t.FontSizeMd, FontStyle.Regular, GraphicsUnit.Point);
             FitItems(strip);
             ApplyColors(strip, colors);
         }

@@ -47,6 +47,8 @@ namespace Devinno.WinForms.Controls
                 if (e.KeyChar is '\r' or '\u001b') e.Handled = true;   // 단일 줄 TextBox 의 경고음
                 else if (Allow != null && !char.IsControl(e.KeyChar) && !Allow(e.KeyChar)) e.Handled = true;
             };
+            // 폼의 AcceptButton 은 KeyDown 보다 먼저 눌린다: 그 처리기가 새 값을 읽게 여기서 반영
+            txt.PreviewKeyDown += (_, e) => { if (e.KeyData == Keys.Enter && !live) Commit(); };
             txt.KeyDown += (_, e) =>
             {
                 if (e.KeyCode == Keys.Enter && !live) { Commit(); txt.SelectAll(); e.SuppressKeyPress = true; }
@@ -69,21 +71,20 @@ namespace Devinno.WinForms.Controls
                 return;
             }
 
-            var fs = (FontStyle)(int)style;   // DvFontStyle 은 FontStyle 의 Regular·Bold·Italic 과 같은 값
-            if (font == null || font.Name != family || font.Size != px || font.Style != fs)
-            {
-                var old = font;
-                font = new Font(family, px, fs, GraphicsUnit.Pixel);
-                txt.Font = font;
-                old?.Dispose();
-            }
+            Util.SetFont(txt, ref font, family, px, (FontStyle)(int)style, GraphicsUnit.Pixel);   // DvFontStyle 은 FontStyle 의 Regular·Bold·Italic 과 같은 값
             // shortcut: TextBox 는 투명 배경이 안 되어 상자 색을 불투명으로 쓴다. 반투명 상자 색이 필요하면 부모 색과 섞어서
             var bc = Util.ToGdiColor(back.WithAlpha(255));
             var fc = Util.ToGdiColor(fore.WithAlpha(255));
             if (txt.BackColor != bc) txt.BackColor = bc;
             if (txt.ForeColor != fc) txt.ForeColor = fc;
             if (txt.TextAlign != align) txt.TextAlign = align;
-            if (!txt.Focused && txt.Text != text()) txt.Text = text();   // 코드로 바뀐 값
+            // 코드로 바뀐 값. 사용자가 숫자를 치는 중이면 두고, 포커스만 있으면 바꾼다(친 글자가 새 값에 붙지 않게 전체 선택)
+            if ((live || !txt.Focused || !txt.Modified) && txt.Text != text())
+            {
+                int caret = txt.SelectionStart;
+                txt.Text = text();
+                if (txt.Focused) { if (live) txt.Select(Math.Min(caret, txt.TextLength), 0); else txt.SelectAll(); }
+            }
 
             int h = txt.PreferredHeight;
             var rt = new Rectangle((int)Math.Round(bounds.Left), (int)Math.Round(bounds.MidY - h / 2F), (int)Math.Round(bounds.Width), h);
@@ -98,10 +99,14 @@ namespace Devinno.WinForms.Controls
             else if (Themes.DvTheme.Current.TouchMode && owner.Enabled) dialog();
         }
 
-        // 숫자 칸: 반영한 뒤 값의 서식으로 다시 쓴다(받지 않은 글자는 원래 값으로 돌아간다)
-        private void Commit()
+        /// <summary>
+        /// 숫자 칸: 사용자가 친 글자를 반영한 뒤 값의 서식으로 다시 쓴다(받지 않은 글자는 원래 값으로 돌아간다).
+        /// 치지 않았으면 아무것도 안 한다: 그사이 코드가 바꾼 값을 칸에 남은 옛 글자로 덮어쓰지 않게.
+        /// </summary>
+        public void Commit()
         {
-            if (txt.Text == text()) return;
+            if (!txt.Modified || txt.Text == text()) return;
+            txt.Modified = false;   // commit 안에서(ValueChanged 처리기의 대화상자 등) 다시 들어와도 한 번만
             commit(txt.Text);
             txt.Text = text();
         }

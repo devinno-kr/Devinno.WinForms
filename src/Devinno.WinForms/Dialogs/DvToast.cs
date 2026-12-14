@@ -77,7 +77,7 @@ namespace Devinno.WinForms.Dialogs
         // 클라이언트 오른쪽 아래 16px 안쪽에서 새것부터 위로 8px 간격으로 쌓는다
         private static void Layout(Form owner)
         {
-            if (!open.TryGetValue(owner, out var list)) return;
+            if (!owner.IsHandleCreated || !open.TryGetValue(owner, out var list)) return;   // owner 가 Dispose 되는 중이면 핸들이 없다
             bool hidden = Hidden(owner);
             float s = owner.DeviceDpi / 96F;
             var client = owner.RectangleToScreen(owner.ClientRectangle);
@@ -180,11 +180,15 @@ namespace Devinno.WinForms.Dialogs
             Close();
         }
 
-        protected override void OnFormClosed(FormClosedEventArgs e)
+        // FormClosed 가 아니라 여기서 푼다: 닫히면(모달이 아닌 창) WinForms 가 Dispose 하고, owner 가 Close 없이 Dispose 되면 FormClosed 는 오지 않는다
+        protected override void Dispose(bool disposing)
         {
-            timer.Dispose();
-            if (!closing) { closing = true; DvToast.Remove(this); }
-            base.OnFormClosed(e);   // 모달이 아닌 창이라 닫히면 WinForms 가 Dispose 한다
+            if (disposing)
+            {
+                timer.Dispose();
+                if (!closing) { closing = true; DvToast.Remove(this); }
+            }
+            base.Dispose(disposing);
         }
 
         private void Tick()

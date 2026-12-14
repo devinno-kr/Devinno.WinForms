@@ -74,7 +74,7 @@ namespace Devinno.WinForms.Controls
 
         #region Member Variables
         private const int GifDefaultDelay = 100;   // 지연 10ms 이하인 GIF 프레임(브라우저 관례)
-        private readonly System.Windows.Forms.Timer timer = new();
+        private readonly System.Windows.Forms.Timer timer;
         private List<DvAnimateImage> onImages = [];
         private Image? offImage;
         private bool onOff;
@@ -92,7 +92,7 @@ namespace Devinno.WinForms.Controls
         public DvAnimate()
         {
             SetStyle(ControlStyles.Selectable, false);
-            timer.Tick += (_, _) => Advance();
+            timer = OwnerTimer.Create(this, static a => a.Advance());
         }
         #endregion
 

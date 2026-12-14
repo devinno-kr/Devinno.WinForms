@@ -118,12 +118,12 @@ namespace Devinno.WinForms.Controls
         public DvControl()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-                   | ControlStyles.ResizeRedraw, true);
+                   | ControlStyles.ResizeRedraw
+                   | ControlStyles.UserMouse, true);   // 없으면 Selectable 인 컨트롤(버튼 등)을 눌러도 포커스가 오지 않아, 입력 칸에 치던 값이 반영되기 전에 Click 이 온다
             SetStyle(ControlStyles.Selectable, false);
             TabStop = false;
 
-            HandleCreated += (_, _) => DvTheme.CurrentChanged += OnThemeChanged;
-            HandleDestroyed += (_, _) => DvTheme.CurrentChanged -= OnThemeChanged;
+            DvTheme.Watch(this, OnThemeChanged);
         }
         #endregion
 
@@ -203,7 +203,7 @@ namespace Devinno.WinForms.Controls
         protected virtual void OnDraw(SKCanvas canvas, DvTheme theme) { }
 
         // 색·글꼴 문자열은 그릴 때 해석하므로 다시 그리기만 하면 된다.
-        private void OnThemeChanged(object? sender, EventArgs e) => Invalidate();
+        private void OnThemeChanged() => Invalidate();
         #endregion
     }
 

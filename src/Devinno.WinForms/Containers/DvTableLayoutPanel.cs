@@ -55,8 +55,7 @@ namespace Devinno.WinForms.Containers
         public DvTableLayoutPanel()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            HandleCreated += (_, _) => DvTheme.CurrentChanged += OnThemeChanged;
-            HandleDestroyed += (_, _) => DvTheme.CurrentChanged -= OnThemeChanged;
+            DvTheme.Watch(this, OnThemeChanged);
         }
         #endregion
 
@@ -78,7 +77,7 @@ namespace Devinno.WinForms.Containers
         #endregion
 
         #region Method
-        private void OnThemeChanged(object? sender, EventArgs e)
+        private void OnThemeChanged()
         {
             OnBackColorChanged(EventArgs.Empty);
             Invalidate(true);

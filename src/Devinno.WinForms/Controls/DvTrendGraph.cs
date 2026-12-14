@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Reflection;
+using Devinno.WinForms.Utils;
 
 namespace Devinno.WinForms.Controls
 {
@@ -46,7 +47,7 @@ namespace Devinno.WinForms.Controls
         #region Member Variables
         private int interval = 1000;
         private TimeSpan retention = TimeSpan.FromDays(1);
-        private readonly System.Windows.Forms.Timer timer = new() { Interval = 1000 };
+        private readonly System.Windows.Forms.Timer timer;
         private object? source;
         private Type? sourceType;
         private List<PropertyInfo> props = [];
@@ -57,7 +58,8 @@ namespace Devinno.WinForms.Controls
         /// <summary>추세 그래프를 만든다.</summary>
         public DvTrendGraph()
         {
-            timer.Tick += (_, _) => Collect(DateTime.Now);
+            timer = OwnerTimer.Create(this, static g => g.Collect(DateTime.Now));
+            timer.Interval = interval;
         }
         #endregion
 
@@ -131,7 +133,12 @@ namespace Devinno.WinForms.Controls
                 try { v = Convert.ToDouble(p.GetValue(source)); } catch { v = double.NaN; }
                 vals[p.Name] = v;
             }
-            if (points.Count > 0 && now < points[^1].Time) now = points[^1].Time;   // 시계가 뒤로 가도 시간 순서 유지
+            if (points.Count > 0 && now < points[^1].Time)
+            {
+                // PC 시계가 뒤로 갔다: 쌓인 점을 그만큼 앞으로 옮겨 순서·간격을 지키고, 새 점은 지금 시각으로 이어 간다
+                var back = points[^1].Time - now + TimeSpan.FromMilliseconds(interval);
+                for (int i = 0; i < points.Count; i++) points[i] = points[i] with { Time = points[i].Time - back };
+            }
             Keep(() =>
             {
                 points.Add(new TimePoint(now, vals));

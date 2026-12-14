@@ -29,19 +29,23 @@ namespace Devinno.WinForms.Controls
         #endregion
 
         #region Event
-        /// <summary>배너를 눌렀다 배너 안에서 뗐을 때, 맨 앞 미확인 알람으로. 미확인 알람이 없으면 오지 않는다.</summary>
+        /// <summary>배너를 눌렀다 배너 안에서 뗐을 때, 맨 앞 미확인 알람으로. 미확인 알람이 없거나, 누르고 있는 사이 맨 앞 알람이 바뀌었으면 오지 않는다.</summary>
         public event EventHandler<DvAlarmEventArgs>? AckRequested;
         #endregion
 
         #region Member Variables
         private IReadOnlyList<DvAlarmItem>? items;
-        private readonly System.Windows.Forms.Timer timer = new() { Interval = 250 };   // 켜짐·꺼짐은 시계로 정하므로 경계를 최대 한 틱 늦게 그린다
-        private bool pressed;
+        private readonly System.Windows.Forms.Timer timer;
+        private DvAlarmItem? pressed;   // 누를 때 맨 앞이던 알람
         #endregion
 
         #region Constructor
         /// <summary>DvAlarmBanner 를 만든다.</summary>
-        public DvAlarmBanner() => timer.Tick += (_, _) => { UpdateTimer(); Invalidate(); };
+        public DvAlarmBanner()
+        {
+            timer = OwnerTimer.Create(this, static b => { b.UpdateTimer(); b.Invalidate(); });
+            timer.Interval = 250;   // 켜짐·꺼짐은 시계로 정하므로 경계를 최대 한 틱 늦게 그린다
+        }
         #endregion
 
         #region Override
@@ -106,23 +110,25 @@ namespace Devinno.WinForms.Controls
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            pressed = e.Button == MouseButtons.Left;
+            pressed = e.Button == MouseButtons.Left ? FirstUnacked() : null;
         }
 
         /// <inheritdoc/>
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
-            bool click = pressed && e.Button == MouseButtons.Left && ClientRectangle.Contains(e.Location);
-            pressed = false;
-            if (click && FirstUnacked() is { } top) AckRequested?.Invoke(this, new DvAlarmEventArgs(top));
+            var was = pressed;
+            pressed = null;
+            if (was == null || e.Button != MouseButtons.Left || !ClientRectangle.Contains(e.Location)) return;
+            // 객체가 아니라 번호·시각으로 비교한다: 앱이 목록을 새 객체로 다시 만들어 넣을 수 있다
+            if (FirstUnacked() is { } top && top.Id == was.Id && top.Time == was.Time) AckRequested?.Invoke(this, new DvAlarmEventArgs(top));
         }
 
         /// <inheritdoc/>
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             base.OnMouseCaptureChanged(e);
-            if (!Capture) pressed = false;
+            if (!Capture) pressed = null;
         }
 
         /// <inheritdoc/>

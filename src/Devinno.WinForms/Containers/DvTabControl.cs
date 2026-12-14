@@ -194,8 +194,7 @@ namespace Devinno.WinForms.Containers
             base.SizeMode = TabSizeMode.Fixed;
             ApplyItemSize();
 
-            HandleCreated += (_, _) => DvTheme.CurrentChanged += OnThemeChanged;
-            HandleDestroyed += (_, _) => DvTheme.CurrentChanged -= OnThemeChanged;
+            DvTheme.Watch(this, OnThemeChanged);
         }
         #endregion
 
@@ -444,7 +443,7 @@ namespace Devinno.WinForms.Containers
         private void OnPageHandleCreated(object? sender, EventArgs e) => ((TabPage)sender!).UseVisualStyleBackColor = false;
 
         // 색은 그릴 때 해석한다. 페이지·자식이 물려받는 BackColor 도 바뀌었음을 알린다. 그림자 폭이 바뀌었을 수 있어 여백도 다시 잡는다.
-        private void OnThemeChanged(object? sender, EventArgs e) { OnBackColorChanged(EventArgs.Empty); frame.FrameChanged(); Invalidate(true); }
+        private void OnThemeChanged() { OnBackColorChanged(EventArgs.Empty); frame.FrameChanged(); Invalidate(true); }
 
         // origin: 그리는 Graphics 의 원점이 창 왼위에서 떨어진 거리(클라이언트면 여백 왼쪽·위, 창 전체면 0)
         private void PaintParent(PaintEventArgs e, Point origin)

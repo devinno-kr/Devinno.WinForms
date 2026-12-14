@@ -160,7 +160,7 @@ namespace Devinno.WinForms.Controls
             {
                 var (minus, _, plus) = Areas();
                 int b = Hit(e.Location, minus, plus);
-                if (b != 0) { down = b; downInside = true; Step(b); repeat.Interval = RepeatDelay; repeat.Start(); Invalidate(); }
+                if (b != 0) { down = b; downInside = true; repeat.Interval = RepeatDelay; repeat.Start(); Invalidate(); Step(b); }   // Step 은 끝에: ValueChanged 처리기가 해제하거나 창을 띄우면 그때 타이머를 멈출 수 있게
             }
             base.OnMouseDown(e);
         }
@@ -249,7 +249,8 @@ namespace Devinno.WinForms.Controls
             return shift != 0 && fill.Alpha > 0 ? Oklab.ShiftLightness(fill, shift) : fill;
         }
 
-        private void Step(int dir) => Value += dir * tick;
+        // 치던 글자를 먼저 반영하고 거기서 더한다(버튼을 눌러도 포커스는 글자 칸에 남는다)
+        private void Step(int dir) { editor.Commit(); Value += dir * tick; }
 
         private void EndPress()
         {

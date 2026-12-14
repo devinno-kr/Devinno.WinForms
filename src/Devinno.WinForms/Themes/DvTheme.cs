@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Devinno.WinForms.Utils;
 using SkiaSharp;
 
@@ -26,7 +27,7 @@ namespace Devinno.WinForms.Themes
                 ArgumentNullException.ThrowIfNull(value);
                 if (ReferenceEquals(current, value)) return;
                 current = value;
-                CurrentChanged?.Invoke(null, EventArgs.Empty);
+                NotifyChanged();
             }
         }
 
@@ -37,7 +38,22 @@ namespace Devinno.WinForms.Themes
         public static event EventHandler? CurrentChanged;
 
         /// <summary>현재 테마의 값을 고친 뒤 컨트롤들에 다시 적용하게 한다.</summary>
-        public static void NotifyChanged() => CurrentChanged?.Invoke(null, EventArgs.Empty);
+        public static void NotifyChanged()
+        {
+            foreach (var (owner, changed) in watchers.ToArray())
+                if (owner.IsHandleCreated) changed();   // 앞선 처리기가 해제했을 수 있다
+            CurrentChanged?.Invoke(null, EventArgs.Empty);
+        }
+
+        // 핸들이 있는 라이브러리 컨트롤. 약한 참조: CurrentChanged 에 붙이면 Dispose 하지 않고 떼어내기만 한(Controls.Clear) 컨트롤을 영원히 붙잡는다
+        private static readonly ConditionalWeakTable<Control, Action> watchers = new();
+
+        /// <summary>핸들이 있는 동안 테마가 바뀌면 <paramref name="changed"/> 를 부른다. <paramref name="owner"/> 를 붙잡지 않는다.</summary>
+        internal static void Watch(Control owner, Action changed)
+        {
+            owner.HandleCreated += (_, _) => watchers.AddOrUpdate(owner, changed);
+            owner.HandleDestroyed += (_, _) => watchers.Remove(owner);
+        }
 
         // 올라와 있는 어셈블리에서 [assembly: DvDefaultTheme] 를 찾는다. 디자이너(DesignToolsServer)는 진입 어셈블리가 디자이너 자신이라 진입 어셈블리만 보면 못 찾는다
         // shortcut: 이 시점에 아직 안 올라온 어셈블리는 못 본다(VS 디자이너는 앱 dll 을 먼저 올림을 확인), 늦게 올라오는 경우가 생기면 AssemblyLoad 이벤트로

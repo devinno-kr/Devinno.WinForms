@@ -245,7 +245,7 @@ namespace Devinno.WinForms.Controls
             popup = new DropDownWindow(owner, bounds, list, Util.ToColor(boxColor), this);
             if (SelectedIndex >= 0) { list.SelectedIndex = SelectedIndex; list.ScrollToItem(SelectedIndex); }   // 창에 넣어 크기가 정해진 뒤
             list.ItemClicked += (_, e) => { SelectedIndex = e.Index; CloseList(); };
-            popup.FormClosed += (_, _) => { popup = null; if (!IsDisposed) Invalidate(); };
+            popup.Disposed += (_, _) => { popup = null; if (!IsDisposed) Invalidate(); };
             popup.Show(owner);
             Invalidate();
         }

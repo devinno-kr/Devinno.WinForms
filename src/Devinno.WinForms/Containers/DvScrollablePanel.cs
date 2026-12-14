@@ -62,8 +62,7 @@ namespace Devinno.WinForms.Containers
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             AutoScroll = true;
-            HandleCreated += (_, _) => DvTheme.CurrentChanged += OnThemeChanged;
-            HandleDestroyed += (_, _) => DvTheme.CurrentChanged -= OnThemeChanged;
+            DvTheme.Watch(this, OnThemeChanged);
         }
         #endregion
 
@@ -109,7 +108,7 @@ namespace Devinno.WinForms.Containers
             SetWindowTheme(Handle, DvTheme.Current.IsDark ? "DarkMode_Explorer" : "Explorer", null);
         }
 
-        private void OnThemeChanged(object? sender, EventArgs e)
+        private void OnThemeChanged()
         {
             ApplyScrollBarTheme();
             OnBackColorChanged(EventArgs.Empty);

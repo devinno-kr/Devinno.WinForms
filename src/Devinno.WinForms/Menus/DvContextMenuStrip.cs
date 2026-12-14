@@ -29,8 +29,7 @@ namespace Devinno.WinForms.Menus
         {
             base.Renderer = new MenuRenderer(GetIcon, this);
             MenuCommon.ApplyTheme(this, this, ref font);
-            HandleCreated += (_, _) => DvTheme.CurrentChanged += OnThemeChanged;
-            HandleDestroyed += (_, _) => DvTheme.CurrentChanged -= OnThemeChanged;
+            DvTheme.Watch(this, OnThemeChanged);
         }
         #endregion
 
@@ -99,16 +98,12 @@ namespace Devinno.WinForms.Menus
             MenuCommon.Prepare(this);
         }
 
-        private void OnThemeChanged(object? sender, EventArgs e) => MenuCommon.ApplyTheme(this, this, ref font);
+        private void OnThemeChanged() => MenuCommon.ApplyTheme(this, this, ref font);
 
         /// <inheritdoc/>
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                DvTheme.CurrentChanged -= OnThemeChanged;
-                font?.Dispose(); font = null;
-            }
+            if (disposing) { font?.Dispose(); font = null; }
             base.Dispose(disposing);
         }
         #endregion

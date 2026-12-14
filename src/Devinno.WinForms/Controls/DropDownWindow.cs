@@ -114,13 +114,17 @@ namespace Devinno.WinForms.Controls
 
         private void OwnerChanged(object? sender, EventArgs e) { if (!HoldOpen) Close(); }
 
-        protected override void OnFormClosed(FormClosedEventArgs e)
+        // FormClosed 가 아니라 여기서 푼다: 닫히면(모달이 아닌 창) WinForms 가 Dispose 하고, owner 가 Close 없이 Dispose 되면 FormClosed 는 오지 않는다
+        protected override void Dispose(bool disposing)
         {
-            Application.RemoveMessageFilter(this);
-            owner.Deactivate -= OwnerChanged;
-            owner.Move -= OwnerChanged;
-            owner.Resize -= OwnerChanged;
-            base.OnFormClosed(e);   // 모달이 아닌 창이라 닫히면 WinForms 가 Dispose 한다
+            if (disposing)
+            {
+                Application.RemoveMessageFilter(this);
+                owner.Deactivate -= OwnerChanged;
+                owner.Move -= OwnerChanged;
+                owner.Resize -= OwnerChanged;
+            }
+            base.Dispose(disposing);
         }
     }
 }

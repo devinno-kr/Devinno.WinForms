@@ -19,7 +19,7 @@ namespace Devinno.WinForms.Controls
         private Func<char, bool>? allow;
         private Action<string>? changed;
         private bool live;          // 글자가 바뀔 때마다 commit(필터 칸). 아니면 확정할 때 한 번
-        private string origin = "";
+        private string origin = "", current = "";   // 시작 글자, 지금 글자(폼이 닫힐 때는 TextBox 핸들이 먼저 없어져 txt.Text 가 빈다)
         private Font? font;
         #endregion
 
@@ -43,8 +43,9 @@ namespace Devinno.WinForms.Controls
             txt.TextChanged += (_, _) =>
             {
                 if (Target == null) return;
-                changed?.Invoke(txt.Text);
-                if (live) commit?.Invoke(txt.Text);
+                current = txt.Text;
+                changed?.Invoke(current);
+                if (live) commit?.Invoke(current);
             };
             txt.KeyPress += (_, e) =>
             {
@@ -68,7 +69,7 @@ namespace Devinno.WinForms.Controls
             // Target 을 넣기 전에: TextChanged 가 commit·changed 를 부르지 않고, TextAlign 이 핸들을 다시 만들며 내는 Leave 가 새 편집을 확정하지 않게
             txt.Text = text;
             if (txt.TextAlign != align) txt.TextAlign = align;
-            origin = text;
+            origin = current = text;
             this.commit = commit; this.allow = allow; this.changed = changed; this.live = live;
             Target = target;
             SetBounds(bounds);
@@ -88,7 +89,7 @@ namespace Devinno.WinForms.Controls
         public bool Commit(bool hide)
         {
             if (Target == null) return false;
-            var (text, f, same) = (txt.Text, commit, live || txt.Text == origin);   // live 는 이미 글자마다 반영했다
+            var (text, f, same) = (current, commit, live || current == origin);   // live 는 이미 글자마다 반영했다
             Detach();   // commit 안에서(ValueChanged 처리기 등) 다시 들어와도 닫힌 상태가 되게 먼저 떼어 낸다
             try { return !same && f!(text); }
             finally { if (hide) Hide(); }   // 처리기 예외는 그대로 나가되 대상 없는 글자 칸이 남지 않게
@@ -117,14 +118,7 @@ namespace Devinno.WinForms.Controls
         public void Place(SKRect bounds, SKColor back, SKColor fore, string family, float px, DvFontStyle style)
         {
             if (Target == null) return;
-            var fs = (FontStyle)(int)style;   // DvFontStyle 은 FontStyle 의 Regular·Bold·Italic 과 같은 값
-            if (font == null || font.Name != family || font.Size != px || font.Style != fs)
-            {
-                var old = font;
-                font = new Font(family, px, fs, GraphicsUnit.Pixel);
-                txt.Font = font;
-                old?.Dispose();
-            }
+            Util.SetFont(txt, ref font, family, px, (FontStyle)(int)style, GraphicsUnit.Pixel);   // DvFontStyle 은 FontStyle 의 Regular·Bold·Italic 과 같은 값
             // shortcut: TextBox 는 투명 배경이 안 되어 상자 색을 불투명으로 쓴다. 반투명 상자 색이 필요하면 부모 색과 섞어서
             var bc = Util.ToGdiColor(back.WithAlpha(255));
             var fc = Util.ToGdiColor(fore.WithAlpha(255));

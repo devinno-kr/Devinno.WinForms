@@ -219,7 +219,7 @@ namespace Devinno.WinForms.Controls
         private void Raise<T>(EventHandler<T>? h, T e) where T : EventArgs { if (!Quiet) h?.Invoke(this, e); }
         private void Raise(EventHandler? h, EventArgs e) { if (!Quiet) h?.Invoke(this, e); }
 
-        internal void RaiseButtonClick(DvDataGridCell cell) => Raise(CellButtonClick, new DvDataGridCellEventArgs(cell));
+        internal void RaiseButtonClick(DvDataGridCell cell) { Util.LeaveInput(this); Raise(CellButtonClick, new DvDataGridCellEventArgs(cell)); }
 
         // 단추 셀의 올림·누름: 누름 = 면 안에서 눌렀고(armed) 아직 끌지 않았고 포인터가 면 위
         internal (bool Hover, bool Pressed) ButtonState(DvDataGridButtonCell cell, bool armed, SKRect face)

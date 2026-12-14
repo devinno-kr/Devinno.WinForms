@@ -163,8 +163,7 @@ namespace Devinno.WinForms.Containers
         {
             frame = new ShadowFrame(this, () => enableShadow, PaintParent, DrawWithState);
             base.BackgroundColor = "surface.ev6";
-            HandleCreated += (_, _) => DvTheme.CurrentChanged += OnThemeChanged;
-            HandleDestroyed += (_, _) => DvTheme.CurrentChanged -= OnThemeChanged;
+            DvTheme.Watch(this, OnThemeChanged);
         }
         #endregion
 
@@ -204,7 +203,12 @@ namespace Devinno.WinForms.Containers
             {
                 int i = downButton;
                 downButton = -1; Invalidate();
-                if (ButtonAt(e.Location) == i) ButtonClicked?.Invoke(this, new DvPanelButtonEventArgs(buttons[i]));
+                if (ButtonAt(e.Location) == i)
+                {
+                    var button = buttons[i];   // 값이 반영되며 불린 처리기가 목록을 바꿀 수 있다
+                    Util.LeaveInput(this);
+                    ButtonClicked?.Invoke(this, new DvPanelButtonEventArgs(button));
+                }
             }
             base.OnMouseUp(e);
         }
@@ -336,7 +340,7 @@ namespace Devinno.WinForms.Containers
         private int AccentPx() => accentWidth > 0 && Util.ToColor(accentColor).Alpha > 0 ? (int)Math.Ceiling(accentWidth * DpiScale) : 0;
 
         // 자식이 물려받는 BackColor 가 바뀌었음을 알린다. 그림자 폭이 바뀌었을 수 있어 여백도 다시 잡는다.
-        private void OnThemeChanged(object? sender, EventArgs e) { OnBackColorChanged(EventArgs.Empty); frame.FrameChanged(); Invalidate(true); }
+        private void OnThemeChanged() { OnBackColorChanged(EventArgs.Empty); frame.FrameChanged(); Invalidate(true); }
         #endregion
     }
 }

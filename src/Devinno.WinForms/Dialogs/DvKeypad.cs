@@ -170,10 +170,10 @@ namespace Devinno.WinForms.Dialogs
                     if (hasDot && !sval.Contains('.')) sval += sval is "" or "-" ? "0." : ".";
                     break;
                 case '-':
-                    if (hasSign && sval.Length > 0) sval = sval[0] == '-' ? sval[1..] : "-" + sval;
+                    if (hasSign) sval = sval.StartsWith('-') ? sval[1..] : "-" + sval;
                     break;
                 default:
-                    if (sval == "0") sval = ""; else if (sval == "-0") sval = "-";   // 앞자리 0 은 하나만
+                    if (!password) { if (sval == "0") sval = ""; else if (sval == "-0") sval = "-"; }   // 숫자의 앞자리 0 은 하나만
                     sval += c;
                     break;
             }

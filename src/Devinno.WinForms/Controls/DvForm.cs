@@ -64,8 +64,8 @@ namespace Devinno.WinForms.Controls
             ApplyColors();
 
             // 핸들이 생기기 전에 테마가 바뀌었을 수 있으므로 생길 때 한 번 다시 적용한다.
-            HandleCreated += (_, _) => { DvTheme.CurrentChanged += OnThemeChanged; OnThemeChanged(null, EventArgs.Empty); };
-            HandleDestroyed += (_, _) => DvTheme.CurrentChanged -= OnThemeChanged;
+            HandleCreated += (_, _) => OnThemeChanged();
+            DvTheme.Watch(this, OnThemeChanged);
         }
         #endregion
 
@@ -146,7 +146,7 @@ namespace Devinno.WinForms.Controls
             DwmSetWindowAttribute(Handle, 20, ref dark, sizeof(int));   // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE
         }
 
-        private void OnThemeChanged(object? sender, EventArgs e)
+        private void OnThemeChanged()
         {
             ApplyColors();
             ApplyDarkTitleBar();

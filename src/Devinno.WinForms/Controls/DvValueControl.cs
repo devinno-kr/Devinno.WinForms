@@ -194,7 +194,7 @@ namespace Devinno.WinForms.Controls
                 {
                     down = downInside = false;
                     Invalidate();
-                    if (a.Button.Contains(e.X, e.Y)) ButtonClicked?.Invoke(this, EventArgs.Empty);
+                    if (a.Button.Contains(e.X, e.Y)) { Editor?.Commit(); ButtonClicked?.Invoke(this, EventArgs.Empty); }   // 버튼을 눌러도 포커스는 글자 칸에 남으므로 치던 값을 먼저 반영
                 }
                 else if (a.Box.Contains(e.X, e.Y)) OnBoxClick();
             }

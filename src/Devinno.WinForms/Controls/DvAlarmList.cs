@@ -92,7 +92,7 @@ namespace Devinno.WinForms.Controls
         private string? boxColor = "surface.ev3", borderColor = "border";
 
         private readonly RowScroll scroller;
-        private readonly System.Windows.Forms.Timer timer = new() { Interval = 250 };   // 켜짐·꺼짐은 시계로 정한다(배너와 같은 박자)
+        private readonly System.Windows.Forms.Timer timer;
         private DvAlarmItem? pressAck;
         #endregion
 
@@ -101,7 +101,8 @@ namespace Devinno.WinForms.Controls
         public DvAlarmList()
         {
             scroller = new RowScroll(this, Viewport, () => AlarmView.Ordered(items).Count * RowPx, () => RowPx);
-            timer.Tick += (_, _) => { UpdateTimer(); Invalidate(); };
+            timer = OwnerTimer.Create(this, static l => { l.UpdateTimer(); l.Invalidate(); });
+            timer.Interval = 250;   // 켜짐·꺼짐은 시계로 정한다(배너와 같은 박자)
         }
         #endregion
 

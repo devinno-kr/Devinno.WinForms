@@ -213,8 +213,7 @@ namespace Devinno.WinForms.Controls
 
             if (timer is null)
             {
-                timer = new System.Windows.Forms.Timer();
-                timer.Tick += (_, _) => { AddSample(); Invalidate(); };
+                timer = OwnerTimer.Create(this, static g => { g.AddSample(); g.Invalidate(); });
             }
             timer.Interval = interval;
             AddSample();

@@ -140,7 +140,7 @@ namespace Devinno.WinForms.Controls
             for (var p = Parent; p != null; p = p.Parent) chain.Add(p);
             void Hidden(object? sender, EventArgs a) { if (!Visible) win.Close(); }
             foreach (var p in chain) p.VisibleChanged += Hidden;
-            win.FormClosed += (_, _) =>
+            win.Disposed += (_, _) =>
             {
                 foreach (var p in chain) p.VisibleChanged -= Hidden;
                 // 바깥 누름이 이 그리드면 곧바로 그 WM_xBUTTONDOWN 이 온다. 안 오는 경우(NC 누름 등)에 다음 누름을 버리지 않게, 그 메시지 다음 차례에 푼다

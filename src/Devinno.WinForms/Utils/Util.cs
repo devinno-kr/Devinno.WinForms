@@ -189,6 +189,29 @@ namespace Devinno.WinForms.Utils
             pt = float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v * scale : 0;
             return float.IsFinite(pt) && pt > 0;
         }
+
+        /// <summary>
+        /// WinForms 컨트롤(글자 칸·메뉴)의 글꼴을 맞춘다. 지금 글꼴과 같으면 아무것도 안 하고, 바뀌면 새로 만들어 넣은 뒤 이전 것을 지운다.
+        /// </summary>
+        internal static void SetFont(Control target, ref Font? font, string family, float size, FontStyle style, GraphicsUnit unit)
+        {
+            // Name 은 현지어 이름이나 대체 글꼴 이름이라 요청한 이름과 다를 수 있다
+            if (font != null && font.OriginalFontName == family && font.Size == size && font.Style == style) return;
+            var old = font;
+            font = new Font(family, size, style, unit);
+            target.Font = null;   // 요청한 이름만 다르고 같은 글꼴이면 WinForms 가 새 값을 무시해, 바로 아래에서 지운 글꼴을 계속 쓴다
+            target.Font = font;
+            old?.Dispose();
+        }
+
+        /// <summary>
+        /// 포커스를 받지 않는 컨트롤이 그린 단추를 눌렀을 때, 클릭 이벤트 전에 부른다: 입력 칸에서 포커스를 빼 치던 값이 반영되게 한다(버튼을 누른 것과 같다).
+        /// </summary>
+        internal static void LeaveInput(Control clicked)
+        {
+            for (Control? c = clicked; c != null; c = c.Parent)   // 폼 안에 넣은 폼이면 바깥 폼의 입력 칸까지
+                if (c is Form form) form.ActiveControl = null;
+        }
         #endregion
 
         #region Layout
