@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Margin = System.Windows.Forms.Padding;
 using Devinno.WinForms.Themes;
+using Devinno.WinForms.Utils;
 using SkiaSharp;
 using Devinno.WinForms.Controls;
 
@@ -42,7 +43,7 @@ namespace Devinno.WinForms.Containers
                 if (parent != null) parent.Layout += OnParentLayout;
                 UpdateRegion();
             };
-            owner.HandleCreated += (_, _) => UpdateRegion();
+            owner.HandleCreated += (_, _) => { cut = (Size.Empty, Margin.Empty, []); UpdateRegion(); };   // 새 창에는 자른 모양이 없다
             // 크기가 바뀔 때 첫 WM_NCPAINT 는 ClientSize 가 갱신되기 전에 와서 옛 크기 몸체를 여백에 그린다(줄어들면 아래에 테두리 잔상). 갱신 뒤 여백을 다시 그린다
             owner.ClientSizeChanged += (_, _) => Redraw();
         }
@@ -145,16 +146,15 @@ namespace Devinno.WinForms.Containers
             var next = (owner.Size, mg, list.ToArray());
             if (next.Item1 == cut.Item1 && next.mg == cut.Item2 && next.Item3.SequenceEqual(cut.Item3)) return;
             cut = next;
-            var old = owner.Region;
-            if (list.Count == 0) owner.Region = null;
+            if (!owner.IsHandleCreated) return;
+            if (list.Count == 0) Util.SetWindowRegion(owner, null);
             else
             {
-                var rg = new Region(new Rectangle(0, 0, owner.Width, owner.Height));
+                using var rg = new Region(new Rectangle(0, 0, owner.Width, owner.Height));
                 foreach (var r in list) rg.Exclude(r);
                 rg.Union(new Rectangle(mg.Left, mg.Top, owner.Width - mg.Horizontal, owner.Height - mg.Vertical));
-                owner.Region = rg;
+                Util.SetWindowRegion(owner, rg);
             }
-            if (old != owner.Region) old?.Dispose();
         }
 
         // 그림자가 윤곽 밖으로 번지는 폭: 흐림 폭에서 오프셋 쪽은 더하고 반대쪽은 뺀다

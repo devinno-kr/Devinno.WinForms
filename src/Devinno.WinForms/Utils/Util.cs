@@ -204,6 +204,15 @@ namespace Devinno.WinForms.Utils
             old?.Dispose();
         }
 
+        /// <summary>창을 <paramref name="region"/> 모양으로 자른다(null = 자르지 않음). <see cref="Control.Region"/> 은 적용할 때마다 GDI+ Graphics 를 하나씩 흘려(.NET 10) 쓰지 않는다.</summary>
+        internal static void SetWindowRegion(Control control, Region? region)
+        {
+            using var g = region is null ? null : Graphics.FromHwnd(control.Handle);
+            SetWindowRgn(control.Handle, region?.GetHrgn(g!) ?? 0, true);   // 성공하면 HRGN 은 창이 갖는다
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int SetWindowRgn(nint hWnd, nint hRgn, bool redraw);
+
         /// <summary>
         /// 포커스를 받지 않는 컨트롤이 그린 단추를 눌렀을 때, 클릭 이벤트 전에 부른다: 입력 칸에서 포커스를 빼 치던 값이 반영되게 한다(버튼을 누른 것과 같다).
         /// </summary>

@@ -98,6 +98,15 @@ namespace Devinno.WinForms.Menus
             MenuCommon.Prepare(this);
         }
 
+        // 폼이 최소화되면 Windows 가 메뉴를 숨겼다가 복원할 때 다시 보인다(그 사이 Close() 는 듣지 않는다). 다시 보이면 닫는다.
+        // 숨길 때 닫으면 WinForms 메뉴 상태가 어긋나 다음에 여는 메뉴가 바로 닫힌다
+        /// <inheritdoc/>
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg == 0x18 && m.WParam != 0 && m.LParam == 3) BeginInvoke(() => Close(ToolStripDropDownCloseReason.AppFocusChange));   // WM_SHOWWINDOW, SW_PARENTOPENING
+        }
+
         private void OnThemeChanged() => MenuCommon.ApplyTheme(this, this, ref font);
 
         /// <inheritdoc/>

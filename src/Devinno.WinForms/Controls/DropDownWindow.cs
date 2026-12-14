@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using Devinno.WinForms.Themes;
+using Devinno.WinForms.Utils;
 using SkiaSharp;
 
 namespace Devinno.WinForms.Controls
@@ -51,17 +52,6 @@ namespace Devinno.WinForms.Controls
             BackColor = Color.FromArgb(back.Red, back.Green, back.Blue);
             Controls.Add(content);
 
-            float r = DvTheme.Current.Corner * owner.DeviceDpi / 96F;
-            if (r > 0)
-            {
-                using var path = new GraphicsPath();
-                float d = r * 2; var rc = new RectangleF(0, 0, bounds.Width, bounds.Height);
-                path.AddArc(rc.Left, rc.Top, d, d, 180, 90); path.AddArc(rc.Right - d, rc.Top, d, d, 270, 90);
-                path.AddArc(rc.Right - d, rc.Bottom - d, d, d, 0, 90); path.AddArc(rc.Left, rc.Bottom - d, d, d, 90, 90);
-                path.CloseFigure();
-                Region = new Region(path);
-            }
-
             owner.Deactivate += OwnerChanged;
             owner.Move += OwnerChanged;
             owner.Resize += OwnerChanged;
@@ -74,6 +64,22 @@ namespace Devinno.WinForms.Controls
             int below = anchor.Bottom + gap;
             bool up = below + size.Height > work.Bottom && anchor.Top - work.Top > work.Bottom - anchor.Bottom;
             return new Rectangle(anchor.Left, up ? anchor.Top - gap - size.Height : below, size.Width, size.Height);
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            float r = DvTheme.Current.Corner * owner.DeviceDpi / 96F;
+            if (r > 0)
+            {
+                using var path = new GraphicsPath();
+                float d = r * 2; var rc = new RectangleF(0, 0, Width, Height);
+                path.AddArc(rc.Left, rc.Top, d, d, 180, 90); path.AddArc(rc.Right - d, rc.Top, d, d, 270, 90);
+                path.AddArc(rc.Right - d, rc.Bottom - d, d, d, 0, 90); path.AddArc(rc.Left, rc.Bottom - d, d, d, 90, 90);
+                path.CloseFigure();
+                using var region = new Region(path);
+                Util.SetWindowRegion(this, region);
+            }
         }
 
         protected override bool ShowWithoutActivation => true;
