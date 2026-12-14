@@ -13,7 +13,7 @@
   <!-- NuGet 패키지. 게시 워크플로(.github/workflows/publish.yml)는 태그(v1.2.3)로 Version 을 덮어쓴다 -->
   <PropertyGroup>
     <PackageId>Devinno.WinForms</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Devinno</Authors>
     <Company>Devinno</Company>
     <Copyright>Copyright (c) 2026 Devinno</Copyright>
